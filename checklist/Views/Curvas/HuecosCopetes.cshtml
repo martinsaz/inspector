@@ -25,9 +25,11 @@
             </div>
             <div class="curvas-analisis-filters">
                 <label class="checkapp-field">
-                    <span>Sucursal</span>
-                    <select id="cbAnalisisSucursal" class="form-select"><option value="">Todas las sucursales</option></select>
+                    <span>Sucursales</span>
+                    <select id="cbAnalisisSucursal" class="form-select" multiple size="4" aria-label="Sucursales para analizar"></select>
                 </label>
+                <label class="checkapp-field"><span>Marca</span><select id="cbAnalisisMarca" class="form-select"><option value="">Todas las marcas</option></select></label>
+                <label class="checkapp-field"><span>Categoría</span><select id="cbAnalisisCategoria" class="form-select"><option value="">Todas las categorías</option></select></label>
                 <label class="checkapp-field">
                     <span>Producto</span>
                     <input id="txAnalisisProducto" class="form-control" type="search" maxlength="150" placeholder="Código, producto o variante" autocomplete="off" />
@@ -36,10 +38,18 @@
                     <span>Estado</span>
                     <select id="cbAnalisisEstado" class="form-select">
                         <option value="TODOS">Todos</option>
+                        <option value="AMBOS">Huecos y copetes</option>
                         <option value="HUECO">Hueco</option>
                         <option value="COPETE">Copete</option>
                         <option value="EN_OBJETIVO">En objetivo</option>
                         <option value="SIN_CURVA">Sin curva</option>
+                    </select>
+                </label>
+                <label class="checkapp-field">
+                    <span>Vista</span>
+                    <select id="cbAnalisisVista" class="form-select">
+                        <option value="SUCURSAL">Por sucursal</option>
+                        <option value="CONSOLIDADO">Consolidado de sucursales</option>
                     </select>
                 </label>
                 <button id="btAnalizarCurvas" type="button" class="checkapp-btn checkapp-btn-primary">
@@ -57,7 +67,8 @@
                 </div>
                 <span id="txAnalisisCount" class="ca-chip ca-chip--secondary">0 registros</span>
             </div>
-            <div id="gridAnalisisCurvasHost">
+            <div id="txAnalisisEstado" class="mb-3" role="status" aria-live="polite" aria-atomic="true"></div>
+            <div id="gridAnalisisCurvasHost" aria-busy="false">
                 <div class="checkapp-grid-scroll">
                     <table id="grAnalisisCurvas" class="table table-row-bordered align-middle checkapp-grid-table">
                         <thead><tr id="trAnalisisCurvasHead"></tr></thead><tbody></tbody>
@@ -68,9 +79,9 @@
                 <span id="txAnalisisRange" class="checkapp-grid-footer-range">Sin resultados</span>
                 <div id="txAnalisisPageSize" class="checkapp-grid-page-size">
                     <span class="checkapp-grid-page-size-label">Filas:</span>
-                    <button type="button" class="checkapp-grid-page-chip is-active" data-server-page-size="25">25</button>
-                    <button type="button" class="checkapp-grid-page-chip" data-server-page-size="50">50</button>
-                    <button type="button" class="checkapp-grid-page-chip" data-server-page-size="100">100</button>
+                    <button type="button" class="checkapp-grid-page-chip is-active" data-server-page-size="25" aria-pressed="true">25</button>
+                    <button type="button" class="checkapp-grid-page-chip" data-server-page-size="50" aria-pressed="false">50</button>
+                    <button type="button" class="checkapp-grid-page-chip" data-server-page-size="100" aria-pressed="false">100</button>
                 </div>
                 <div class="checkapp-grid-page-nav">
                     <span id="txAnalisisPage" class="checkapp-grid-footer-page">Página 0 de 0</span>
@@ -79,6 +90,14 @@
                 </div>
             </div>
         </section>
+    </div>
+
+    <div class="modal fade" id="modalAnalisisDetalle" tabindex="-1" aria-labelledby="txAnalisisDetalleTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title fs-5" id="txAnalisisDetalleTitulo">Detalle de cobertura</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+            <div class="modal-body" id="txAnalisisDetalleCuerpo"></div>
+            <div class="modal-footer"><a id="lnPrepararOc" class="checkapp-btn checkapp-btn-primary" href="#"><i class="fa fa-shopping-cart"></i><span>Preparar OC</span></a><button type="button" class="checkapp-btn checkapp-btn-secondary" data-bs-dismiss="modal">Cerrar</button></div>
+        </div></div>
     </div>
 </div>
 

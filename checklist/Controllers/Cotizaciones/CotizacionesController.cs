@@ -2,9 +2,12 @@ using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using checklist.Clases;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace checklist.Controllers.Cotizaciones
 {
@@ -12,6 +15,8 @@ namespace checklist.Controllers.Cotizaciones
     [Route("[controller]")]
     public class CotizacionesController : Controller
     {
+        private const string CotizacionesPermission = "06002000";
+        private const string SuperAdminRoleCookie = "chkRoleName";
         private const string ProxyEmpresaIdHeader = "X-ProductosServicios-Proxy-EmpresaId";
         private const string ProxyEmpresaKeyHeader = "X-ProductosServicios-Proxy-Empresa";
         private const string ProxyUsuarioIdHeader = "X-ProductosServicios-Proxy-UsuarioId";
@@ -26,6 +31,17 @@ namespace checklist.Controllers.Cotizaciones
         {
             _clientFactory = clientFactory;
             _configuration = configuration;
+        }
+
+        public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            bool write = !HttpMethods.IsGet(Request.Method) && !HttpMethods.IsHead(Request.Method);
+            if (!HasPermission(CotizacionesPermission, write))
+            {
+                context.Result = new ForbidResult();
+                return;
+            }
+            await next();
         }
 
         [HttpGet("Index")]
@@ -327,6 +343,33 @@ namespace checklist.Controllers.Cotizaciones
             }
 
             return trimmed;
+        }
+
+        private bool HasPermission(string code, bool requireWrite)
+        {
+            if (string.Equals(Request.Cookies[SuperAdminRoleCookie]?.Trim(), "SuperAdmin", StringComparison.OrdinalIgnoreCase) &&
+                ProveeduriaMenuBuilder.HasOfficialSuperAdminPermission(code, requireWrite)) return true;
+            try
+            {
+                string serialized = Request.Cookies["prmmnu"] ?? string.Empty;
+                JsonNode? permission = string.IsNullOrWhiteSpace(serialized) ? null : FindPermission(JsonNode.Parse(serialized), code);
+                int access = permission?["Permisos"]?["Acceso"]?.GetValue<int>() ?? permission?["permisos"]?["acceso"]?.GetValue<int>() ?? 0;
+                int write = permission?["Permisos"]?["Escritura"]?.GetValue<int>() ?? permission?["permisos"]?["escritura"]?.GetValue<int>() ?? 0;
+                return access == 1 && (!requireWrite || write == 1);
+            }
+            catch (JsonException) { return false; }
+        }
+
+        private static JsonNode? FindPermission(JsonNode? node, string code)
+        {
+            if (node is JsonArray array)
+            {
+                foreach (JsonNode? child in array) { JsonNode? match = FindPermission(child, code); if (match != null) return match; }
+                return null;
+            }
+            if (node is not JsonObject obj) return null;
+            string option = obj["Opcion"]?.GetValue<string>() ?? obj["opcion"]?.GetValue<string>() ?? string.Empty;
+            return string.Equals(option, code, StringComparison.OrdinalIgnoreCase) ? obj : FindPermission(obj["Hijos"] ?? obj["hijos"], code);
         }
 
     }

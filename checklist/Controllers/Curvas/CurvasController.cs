@@ -71,6 +71,14 @@ namespace checklist.Controllers.Curvas
         public Task<IActionResult> SucursalesHuecosCopetes()
             => ProxyGetAsync("Analisis/Sucursales", "CurvasSugerencias");
 
+        [HttpGet("/Activos/Curvas/HuecosCopetes/Marcas")]
+        public Task<IActionResult> MarcasHuecosCopetes()
+            => ProxyGetAsync("Analisis/Marcas", "CurvasSugerencias");
+
+        [HttpGet("/Activos/Curvas/HuecosCopetes/Categorias")]
+        public Task<IActionResult> CategoriasHuecosCopetes()
+            => ProxyGetAsync("Analisis/Categorias", "CurvasSugerencias");
+
         [HttpPost("/Activos/Curvas/HuecosCopetes/Analizar")]
         public Task<IActionResult> AnalizarHuecosCopetes()
             => ProxyJsonAsync(HttpMethod.Post, "Analisis", "CurvasSugerencias");

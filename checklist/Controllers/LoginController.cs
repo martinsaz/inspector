@@ -1,5 +1,6 @@
 ﻿using System.Net.Http.Headers;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using checklist.Clases;
 using checklist.Extensions;
@@ -891,6 +892,51 @@ namespace checklist.Controllers
                 .PutAsync(datos);
         }
 
+        private async Task<(bool Success, string Code)> EnsureCommercialCompanySchemaAsync(
+            string idEmpresa,
+            string empresaKey)
+        {
+            if (!Guid.TryParse(idEmpresa, out Guid companyId) || companyId == Guid.Empty ||
+                string.IsNullOrWhiteSpace(empresaKey))
+                return (false, "COMPANY_SCHEMA_CONTEXT_INVALID");
+
+            const string actor = "CHECKAPP_COMPANY_REGISTRATION";
+            string timestamp = DateTimeOffset.UtcNow.ToString("O");
+            string secret = _configuration["fireBdata:fireClave"] ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(secret))
+                return (false, "COMPANY_SCHEMA_SIGNING_UNAVAILABLE");
+
+            string normalizedCompany = empresaKey.Trim().ToUpperInvariant();
+            string payload = string.Join('\n', companyId.ToString(), normalizedCompany, actor, timestamp);
+            using HMACSHA256 hmac = new(Encoding.UTF8.GetBytes(secret));
+            string signature = Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(payload)));
+
+            using HttpRequestMessage message = new(HttpMethod.Post,
+                $"{Utilerias.UrlBase}api/internal/company-schema/comercial/initialize");
+            message.Headers.TryAddWithoutValidation("X-ProductosServicios-Proxy-EmpresaId", companyId.ToString());
+            message.Headers.TryAddWithoutValidation("X-ProductosServicios-Proxy-Empresa", normalizedCompany);
+            message.Headers.TryAddWithoutValidation("X-ProductosServicios-Proxy-UsuarioId", actor);
+            message.Headers.TryAddWithoutValidation("X-ProductosServicios-Proxy-Timestamp", timestamp);
+            message.Headers.TryAddWithoutValidation("X-ProductosServicios-Proxy-Signature", signature);
+
+            using HttpClient client = new();
+            using HttpResponseMessage response = await client.SendAsync(message);
+            string body = await response.Content.ReadAsStringAsync();
+            if (response.IsSuccessStatusCode)
+                return (true, "COMPANY_SCHEMA_READY");
+
+            try
+            {
+                JObject parsed = JObject.Parse(body);
+                string? code = parsed["reasonCode"]?.ToString() ?? parsed["code"]?.ToString();
+                return (false, string.IsNullOrWhiteSpace(code) ? "COMPANY_SCHEMA_REQUIRES_REVIEW" : code);
+            }
+            catch (JsonException)
+            {
+                return (false, "COMPANY_SCHEMA_REQUIRES_REVIEW");
+            }
+        }
+
         private async Task<bool> RoleExistsAsync(string idEmpresa, string roleId, string cadenaBase64)
         {
             string url = $"{Utilerias.UrlBase}GetRoles?idEmpresa={idEmpresa}&empresa={idEmpresa}&cadena={cadenaBase64}&id={roleId}";
@@ -1500,13 +1546,22 @@ namespace checklist.Controllers
                     ? await GuardaPrimerPuestoAsync(bootstrapIds.IdPuestoSupervisor!, "Supervisor", idEmpresa, cadena, numeroEmpresa)
                     : BootstrapOperationResult.Failure("PuestoSupervisor", "Bootstrap detenido.");
 
-                bool bootstrapCompleto = rolResult.Success
+                bool organizationalBootstrapComplete = rolResult.Success
                     && razonResult.Success
                     && zonaResult.Success
                     && sucursalResult.Success
                     && departamentoResult.Success
                     && puestoAdminResult.Success
                     && puestoSupervisorResult.Success;
+
+                (bool schemaReady, string schemaCode) = organizationalBootstrapComplete
+                    ? await EnsureCommercialCompanySchemaAsync(idEmpresa, numeroEmpresa)
+                    : (false, "COMPANY_SCHEMA_WAITING_FOR_ORGANIZATION");
+
+                conexionRegistro.ComercialSchemaCompleto = schemaReady;
+                conexionRegistro.ComercialSchemaCodigo = schemaCode;
+                conexionRegistro.ComercialSchemaActualizado = Utilerias.FechaActual().ToString("yyyy-MM-dd HH:mm:ss");
+                bool bootstrapCompleto = organizationalBootstrapComplete && schemaReady;
 
                 conexionRegistro.BootstrapCompleto = bootstrapCompleto;
                 await SaveConnectionRegistrationStateAsync(firebase, numeroEmpresa, conexionRegistro);

@@ -1,3 +1,8 @@
+.curvas-analisis-page .checkapp-shell,
+.curvas-analisis-page .checkapp-panel {
+    min-width: 0;
+}
+
 .curvas-analisis-page .curvas-analisis-filters {
     display: grid;
     grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.4fr) minmax(190px, .8fr) auto;

@@ -219,6 +219,13 @@ jQuery(document).ready(function () {
         }
     });
 
+    $('#swMenuVentas').change(function () {
+        $('#areaMenuVentas').toggle(this.checked);
+        if (!this.checked) {
+            $('#sw06001000A, #sw06002000A, #sw06003000A, #sw06004000A, #sw06005000A').prop('checked', false).trigger('change');
+        }
+    });
+
     // End Menus Principales
 
     // Listas
@@ -499,6 +506,13 @@ jQuery(document).ready(function () {
     });
     // End Proveeduria
 
+    $('#sw06001000A, #sw06002000A, #sw06003000A, #sw06004000A, #sw06005000A').change(function () {
+        if (this.checked) {
+            $('#swMenuVentas').prop('checked', true);
+        }
+        $('#' + this.id.replace('A', 'W')).prop('disabled', !this.checked);
+    });
+
     // End Ajustes
     $('#Guardar').click(function () {
         if ($('#cbRol option:selected').text() != 'SuperAdmin') {
@@ -640,6 +654,19 @@ jQuery(document).ready(function () {
                         mncurvassiembra: $('#sw05005002A').is(':checked'),
                         mncurvassiembraw: $('#sw05005002W').is(':checked'),
                         mncurvashuecoscopetes: $('#sw05005003A').is(':checked'),
+
+                        //VENTAS
+                        mnventas: $('#swMenuVentas').is(':checked'),
+                        mnventasnueva: $('#sw06001000A').is(':checked'),
+                        mnventasnuevaw: $('#sw06001000W').is(':checked'),
+                        mnventascotizaciones: $('#sw06002000A').is(':checked'),
+                        mnventascotizacionesw: $('#sw06002000W').is(':checked'),
+                        mnventasdevoluciones: $('#sw06003000A').is(':checked'),
+                        mnventasdevolucionesw: $('#sw06003000W').is(':checked'),
+                        mnventaspedidos: $('#sw06004000A').is(':checked'),
+                        mnventaspedidosw: $('#sw06004000W').is(':checked'),
+                        mnventasconfiguracion: $('#sw06005000A').is(':checked'),
+                        mnventasconfiguracionw: $('#sw06005000W').is(':checked'),
 
                     },
                     dataType: 'json',
@@ -797,6 +824,8 @@ function deshabilita() {
     $('#sw05005002A').prop('checked', false);
     $('#sw05005002W').prop('checked', false);
     $('#sw05005003A').prop('checked', false);
+    $('#swMenuVentas').prop('checked', false);
+    $('#sw06001000A, #sw06001000W, #sw06002000A, #sw06002000W, #sw06003000A, #sw06003000W, #sw06004000A, #sw06004000W, #sw06005000A, #sw06005000W').prop('checked', false);
     refrescaAreasAjustes();
     aplicaProteccionRol();
 
@@ -810,6 +839,7 @@ function refrescaAreasAjustes() {
     $('#sw04004000W').prop('disabled', !$('#sw04004000A').is(':checked'));
     $('#sw04005000W').prop('disabled', !$('#sw04005000A').is(':checked'));
     $('#areaMenuProveeduria').toggle($('#swMenuProveeduria').is(':checked'));
+    $('#areaMenuVentas').toggle($('#swMenuVentas').is(':checked'));
     $('#areaOrdenesCompra').show();
     $('#areaRecepcion').show();
     $('#areaCurvas').show();
@@ -827,6 +857,11 @@ function refrescaAreasAjustes() {
     $('#sw05004002W').prop('disabled', !$('#sw05004002A').is(':checked'));
     $('#sw05005001W').prop('disabled', !$('#sw05005001A').is(':checked'));
     $('#sw05005002W').prop('disabled', !$('#sw05005002A').is(':checked'));
+    $('#sw06001000W').prop('disabled', !$('#sw06001000A').is(':checked'));
+    $('#sw06002000W').prop('disabled', !$('#sw06002000A').is(':checked'));
+    $('#sw06003000W').prop('disabled', !$('#sw06003000A').is(':checked'));
+    $('#sw06004000W').prop('disabled', !$('#sw06004000A').is(':checked'));
+    $('#sw06005000W').prop('disabled', !$('#sw06005000A').is(':checked'));
 }
 
 function aplicaProteccionRol() {

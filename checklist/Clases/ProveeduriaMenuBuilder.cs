@@ -27,6 +27,12 @@ namespace checklist.Clases
         private const string CurvasCatalogoPermissionCode = "05005001";
         private const string CurvasSiembraPermissionCode = "05005002";
         private const string CurvasHuecosCopetesPermissionCode = "05005003";
+        private const string VentasPermissionCode = "06000000";
+        private const string VentasNuevaPermissionCode = "06001000";
+        private const string VentasCotizacionesPermissionCode = "06002000";
+        private const string VentasDevolucionesPermissionCode = "06003000";
+        private const string VentasPedidosPermissionCode = "06004000";
+        private const string VentasConfiguracionPermissionCode = "06005000";
         private const bool RecepcionUiDisponible = false;
         private const bool KitsUiDisponible = true;
 
@@ -127,6 +133,19 @@ namespace checklist.Clases
                                 new Opciones { Opcion = CurvasHuecosCopetesPermissionCode, Permisos = AccessOnly() }
                             }
                         }
+                    }
+                },
+                new Opciones
+                {
+                    Opcion = VentasPermissionCode,
+                    Permisos = AccessOnly(),
+                    Hijos =
+                    {
+                        new Opciones { Opcion = VentasNuevaPermissionCode, Permisos = AccessWrite() },
+                        new Opciones { Opcion = VentasCotizacionesPermissionCode, Permisos = AccessWrite() },
+                        new Opciones { Opcion = VentasDevolucionesPermissionCode, Permisos = AccessWrite() },
+                        new Opciones { Opcion = VentasPedidosPermissionCode, Permisos = AccessWrite() },
+                        new Opciones { Opcion = VentasConfiguracionPermissionCode, Permisos = AccessWrite() }
                     }
                 }
             };

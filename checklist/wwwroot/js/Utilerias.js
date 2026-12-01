@@ -153,12 +153,6 @@ function BuildMenu() {
         type: 'GET',
         contentType: 'application/json; charset=utf-8',
         url: '/Home/BuildMenu',
-        data: {
-            idEmpresa: sessionStorage.getItem('idEmpresa'),
-            cadena: sessionStorage.getItem('cadenaBase64'),
-            empresa: sessionStorage.getItem('empresa'),
-            correo: sessionStorage.getItem('correo')
-        },
         dataType: 'json',
         success: function (data) {
 
@@ -206,6 +200,14 @@ function syncCurrentMenuState() {
         '/ventas/devoluciones': {
             ancestors: ['menu-ventas'],
             active: 'menu-ventas-devoluciones'
+        },
+        '/ventas/cotizaciones': {
+            ancestors: ['menu-ventas'],
+            active: 'menu-ventas-cotizaciones'
+        },
+        '/ventas/pedidos': {
+            ancestors: ['menu-ventas'],
+            active: 'menu-ventas-pedidos'
         },
         '/facturacion/panel': {
             ancestors: ['menu-facturacion'],

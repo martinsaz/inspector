@@ -1,31 +1,70 @@
 @{
     ViewBag.Title = "Ajustes PV por tienda";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var canWrite = ViewBag.CanWrite is bool value && value;
 }
-
 <link href="~/css/checkapp-theme.css" rel="stylesheet" asp-append-version="true" />
-
-<div class="checkapp-scope checkapp-page">
+<div class="checkapp-scope checkapp-page" data-commercial-config="branches" data-can-write="@canWrite.ToString().ToLowerInvariant()">
     <div class="container-fluid checkapp-shell">
-        <section class="checkapp-hero">
-            <div>
-                <p class="checkapp-kicker">Ajustes</p>
-                <h1>Ajustes PV por tienda</h1>
-                <p>Esta pantalla base quedo habilitada para la estructura controlada del menu.</p>
-            </div>
-        </section>
-
+        <section class="checkapp-hero"><div><p class="checkapp-kicker">Ajustes</p><h1>Ajustes PV por tienda</h1><p>Define la vigencia de devoluciones para cada sucursal.</p></div></section>
         <section class="checkapp-panel">
             <div class="checkapp-panel-head">
-                <div>
-                    <span class="checkapp-panel-eyebrow">Placeholder</span>
-                    <h2>Ajustes PV por tienda</h2>
-                    <p class="checkapp-panel-copy">La implementacion funcional completa de ajustes por tienda no forma parte de esta iteracion.</p>
+                <div><span class="checkapp-panel-eyebrow">Sucursales</span><h2>Política de devoluciones</h2><p class="checkapp-panel-copy">El valor se aplica sólo a la sucursal seleccionada. Una política vacía mantiene bloqueadas las devoluciones.</p></div>
+                <div class="d-flex gap-2"><input id="pv-search" class="form-control" type="search" placeholder="Buscar sucursal" aria-label="Buscar sucursal"><button id="pv-refresh" class="checkapp-btn checkapp-btn-ghost" type="button">Buscar</button></div>
+            </div>
+            <div id="pv-status" class="checkapp-status-inline" role="status">Cargando sucursales…</div>
+            <div id="gridPvHost" class="checkapp-grid-host"><div class="checkapp-grid-scroll table-responsive"><table id="grPv" class="checkapp-grid-table table table-row-bordered align-middle"><thead><tr><th>Sucursal</th><th>Días para devolver</th><th>Última actualización</th><th class="text-end">Acción</th></tr></thead><tbody id="pv-rows"></tbody></table></div></div>
+            <div class="d-flex justify-content-between align-items-center"><small id="pv-count">0 sucursales</small><div class="d-flex align-items-center gap-2"><button id="pv-prev" class="checkapp-btn checkapp-btn-ghost" type="button">Anterior</button><span id="pv-page" class="text-muted small">Página 1</span><button id="pv-next" class="checkapp-btn checkapp-btn-ghost" type="button">Siguiente</button></div></div>
+        </section>
+        <section class="checkapp-panel mt-4">
+            <div class="checkapp-panel-head">
+                <div><span class="checkapp-panel-eyebrow">Punto de venta</span><h2>Cajas por sucursal</h2><p class="checkapp-panel-copy">Administra únicamente el catálogo operativo. La apertura, turnos, fondos y asignación de usuarios no forman parte de este módulo.</p></div>
+                <button id="cash-new" class="checkapp-btn checkapp-btn-primary" type="button" @(canWrite ? null : "disabled")>Nueva caja</button>
+            </div>
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-lg-5"><label class="form-label" for="cash-branch">Sucursal</label><select id="cash-branch" class="form-select"><option value="">Selecciona una sucursal</option></select></div>
+                <div class="col-lg-5"><label class="form-label" for="cash-search">Buscar caja</label><input id="cash-search" class="form-control" type="search" placeholder="Código o nombre"></div>
+                <div class="col-lg-2"><button id="cash-refresh" class="checkapp-btn checkapp-btn-ghost w-100" type="button">Buscar</button></div>
+            </div>
+            <div id="cash-status" class="checkapp-status-inline" role="status">Selecciona una sucursal.</div>
+            <div id="gridCashHost" class="checkapp-grid-host"><div class="checkapp-grid-scroll table-responsive"><table id="grCash" class="checkapp-grid-table table table-row-bordered align-middle"><thead><tr><th>Código</th><th>Nombre</th><th>Estado</th><th>Actualización</th><th class="text-end">Acción</th></tr></thead><tbody id="cash-rows"></tbody></table></div></div>
+            <div class="d-flex justify-content-between align-items-center"><small id="cash-count">0 cajas</small><div class="d-flex align-items-center gap-2"><button id="cash-prev" class="checkapp-btn checkapp-btn-ghost" type="button">Anterior</button><span id="cash-page" class="text-muted small">Página 1</span><button id="cash-next" class="checkapp-btn checkapp-btn-ghost" type="button">Siguiente</button></div></div>
+            <form id="cash-form" class="checkapp-panel-subtle mt-4 d-none">
+                <input id="cash-id" type="hidden">
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-3"><label class="form-label" for="cash-code">Código</label><input id="cash-code" class="form-control" maxlength="40" required></div>
+                    <div class="col-lg-5"><label class="form-label" for="cash-name">Nombre</label><input id="cash-name" class="form-control" maxlength="100" required></div>
+                    <div class="col-lg-2"><div class="form-check form-switch mb-2"><input id="cash-active" class="form-check-input" type="checkbox" checked><label class="form-check-label" for="cash-active">Activa</label></div></div>
+                    <div class="col-lg-2 d-flex gap-2"><button class="checkapp-btn checkapp-btn-primary" type="submit">Guardar</button><button id="cash-close" class="checkapp-btn checkapp-btn-ghost" type="button">Cancelar</button></div>
                 </div>
+            </form>
+        </section>
+        <section class="checkapp-panel mt-4">
+            <div class="checkapp-panel-head">
+                <div><span class="checkapp-panel-eyebrow">Devoluciones</span><h2>Motivos de devolución</h2><p class="checkapp-panel-copy">Administra el catálogo obligatorio usado por Devoluciones. La baja es lógica y conserva las operaciones históricas.</p></div>
+                <button id="reason-new" class="checkapp-btn checkapp-btn-primary" type="button" @(canWrite ? null : "disabled")>Nuevo motivo</button>
             </div>
-            <div class="checkapp-status-inline">
-                Configura los ajustes del punto de venta para cada tienda.
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-lg-10"><label class="form-label" for="reason-search">Buscar motivo</label><input id="reason-search" class="form-control" type="search" placeholder="Código o nombre"></div>
+                <div class="col-lg-2"><button id="reason-refresh" class="checkapp-btn checkapp-btn-ghost w-100" type="button">Buscar</button></div>
             </div>
+            <div id="reason-status" class="checkapp-status-inline" role="status">Cargando motivos…</div>
+            <div id="gridReasonHost" class="checkapp-grid-host"><div class="checkapp-grid-scroll table-responsive"><table id="grReason" class="checkapp-grid-table table table-row-bordered align-middle"><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Estado</th><th>Actualización</th><th class="text-end">Acción</th></tr></thead><tbody id="reason-rows"></tbody></table></div></div>
+            <div class="d-flex justify-content-between align-items-center"><small id="reason-count">0 motivos</small><div class="d-flex align-items-center gap-2"><button id="reason-prev" class="checkapp-btn checkapp-btn-ghost" type="button">Anterior</button><span id="reason-page" class="text-muted small">Página 1</span><button id="reason-next" class="checkapp-btn checkapp-btn-ghost" type="button">Siguiente</button></div></div>
+            <form id="reason-form" class="checkapp-panel-subtle mt-4 d-none">
+                <input id="reason-id" type="hidden">
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-3"><label class="form-label" for="reason-code">Código</label><input id="reason-code" class="form-control" maxlength="40" required></div>
+                    <div class="col-lg-4"><label class="form-label" for="reason-name">Nombre</label><input id="reason-name" class="form-control" maxlength="160" required></div>
+                    <div class="col-lg-2"><div class="form-check form-switch mb-2"><input id="reason-defect" class="form-check-input" type="checkbox"><label class="form-check-label" for="reason-defect">Defecto</label></div></div>
+                    <div class="col-lg-1"><div class="form-check form-switch mb-2"><input id="reason-active" class="form-check-input" type="checkbox" checked><label class="form-check-label" for="reason-active">Activo</label></div></div>
+                    <div class="col-lg-2 d-flex gap-2"><button class="checkapp-btn checkapp-btn-primary" type="submit">Guardar</button><button id="reason-close" class="checkapp-btn checkapp-btn-ghost" type="button">Cancelar</button></div>
+                </div>
+            </form>
         </section>
     </div>
 </div>
+@section Scripts {
+    <script src="~/js/checkapp-ui.js" asp-append-version="true"></script>
+    <script src="~/js/Ajustes/comercial-config.js" asp-append-version="true"></script>
+}

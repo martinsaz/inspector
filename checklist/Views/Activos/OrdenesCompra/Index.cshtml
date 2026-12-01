@@ -49,6 +49,14 @@
                     </div>
                     <div class="oc-filter-row oc-filter-row--secondary">
                         <label class="checkapp-field oc-field">
+                            <span>Tipo de fecha</span>
+                            <select id="cbOcFiltroTipoFecha" class="form-select">
+                                <option value="ALTA">Fecha de alta</option>
+                                <option value="LLEGADA">Fecha de llegada</option>
+                                <option value="VENCIMIENTO">Fecha máxima de entrega</option>
+                            </select>
+                        </label>
+                        <label class="checkapp-field oc-field">
                             <span>Fecha desde</span>
                             <input id="txOcFiltroFechaDesde" type="date" />
                         </label>
@@ -123,7 +131,8 @@
                                 <th>Estado</th>
                                 <th>Ordenado</th>
                                 <th>Recibido</th>
-                                <th>Pendiente</th>
+                                <th>Pendiente histórico</th>
+                                <th>Pendiente operativo</th>
                                 <th>Fecha de orden</th>
                                 <th>Fecha de llegada</th>
                                 <th>Total</th>
@@ -228,6 +237,8 @@
                                     <small>Partidas</small>
                                     <strong id="txOcDetallePartidasResumen">0</strong>
                                 </article>
+                                <article class="oc-detail-summary-card"><small>Pendiente histórico</small><strong id="txOcDetallePendienteHistorico">0</strong></article>
+                                <article class="oc-detail-summary-card"><small>Pendiente operativo</small><strong id="txOcDetallePendienteOperativo">0</strong></article>
                                 <article class="oc-detail-summary-card oc-detail-summary-card--full">
                                     <small>Observaciones</small>
                                     <strong id="txOcDetalleObservaciones">—</strong>

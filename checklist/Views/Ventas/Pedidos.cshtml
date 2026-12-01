@@ -1,0 +1,34 @@
+@{
+    ViewBag.Title = "Pedidos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool canWrite = ViewBag.CanWrite == true;
+}
+<link href="~/css/checkapp-theme.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/Ventas/comercial.css" rel="stylesheet" asp-append-version="true" />
+<main class="checkapp-scope checkapp-page comercial-page" data-commercial-screen="orders" data-can-write="@canWrite.ToString().ToLowerInvariant()"><div class="container-fluid checkapp-shell">
+    <section class="checkapp-hero"><div><p class="checkapp-kicker">Ventas</p><h1>Pedidos</h1><p>Crea pedidos de cliente y consulta su avance por partidas.</p></div></section>
+    <div class="comercial-runtime checkapp-status-inline d-none" role="status"></div>
+    <section class="checkapp-panel mb-4">
+        <div class="comercial-section-title"><div><h2>Nuevo pedido</h2><p class="text-muted mb-0">El pedido conserva precios y partidas, pero no mueve inventario.</p></div></div>
+        <div class="row g-3 mt-1">
+            <div class="col-md-4"><label class="form-label" for="pedido-cliente">Cliente</label><select id="pedido-cliente" class="form-select" disabled><option value="">Selecciona un cliente</option></select></div>
+            <div class="col-md-4"><label class="form-label" for="pedido-sucursal">Sucursal</label><select id="pedido-sucursal" class="form-select" disabled><option value="">Selecciona una sucursal</option></select></div>
+            <div class="col-md-4"><label class="form-label" for="pedido-vendedor">Vendedor</label><select id="pedido-vendedor" class="form-select" disabled><option value="">Selecciona un vendedor</option></select></div>
+            <div class="col-md-8"><label class="form-label" for="pedido-identidad">Producto, servicio, variante o presentación</label><select id="pedido-identidad" class="form-select" disabled><option value="">Selecciona una identidad</option></select></div>
+            <div class="col-md-2"><label class="form-label" for="pedido-cantidad">Cantidad</label><input id="pedido-cantidad" class="form-control" type="number" min="0.0001" step="any" value="1" disabled /></div>
+            <div class="col-md-2"><button id="pedido-agregar" class="btn btn-secondary w-100" type="button" disabled>Agregar</button></div>
+            <div class="col-md-4"><label class="form-label" for="pedido-caja">Caja</label><select id="pedido-caja" class="form-select" disabled><option value="">Selecciona una caja</option></select></div>
+        </div>
+        <div class="table-responsive mt-3"><table class="table align-middle"><thead><tr><th>Partida</th><th>Identidad</th><th class="text-end">Cantidad</th><th class="text-end">Precio</th><th class="text-end">Total</th><th><span class="visually-hidden">Acciones</span></th></tr></thead><tbody id="pedido-partidas"><tr><td colspan="6" class="comercial-empty">Agrega una partida para comenzar.</td></tr></tbody></table></div>
+        <div class="comercial-submit-row"><div class="comercial-total"><span>Total</span><strong id="pedido-total">$0.00</strong></div><button id="pedido-guardar" class="btn btn-primary" type="button" disabled>Crear pedido</button></div>
+        <div id="pedido-estado" class="mt-3" role="status" aria-live="polite"></div>
+    </section>
+    <section class="checkapp-panel">
+        <div class="comercial-toolbar"><div><label class="form-label" for="pedido-busqueda">Buscar</label><input id="pedido-busqueda" class="form-control" placeholder="Folio o cliente" disabled /></div><button id="pedido-buscar" class="btn btn-secondary" type="button" disabled>Buscar</button></div>
+        <div class="table-responsive mt-4"><table class="table align-middle"><thead><tr><th>Folio</th><th>Cliente</th><th>Sucursal</th><th>Estado</th><th class="text-end">Total</th><th>Acciones</th></tr></thead><tbody id="pedidos-body"><tr><td colspan="6" class="comercial-empty">Usa los filtros para consultar pedidos.</td></tr></tbody></table></div>
+        <div id="pedido-detalle" class="mt-3" aria-live="polite"></div>
+        <nav class="comercial-pagination" aria-label="Paginación de pedidos"><button id="pedidos-anterior" class="btn btn-sm btn-light" type="button" disabled>Anterior</button><span id="pedidos-pagina" class="text-muted small">Página 1</span><button id="pedidos-siguiente" class="btn btn-sm btn-light" type="button" disabled>Siguiente</button></nav>
+        @if (!canWrite) { <p class="text-muted small mt-2">Tu rol tiene consulta, sin permiso de escritura.</p> }
+    </section>
+</div></main>
+<script src="~/js/Ventas/comercial.js" asp-append-version="true"></script>

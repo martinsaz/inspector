@@ -3,11 +3,14 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     var pageMode = (ViewData["OrdenesCompraPageMode"]?.ToString() ?? "new").Trim().ToLowerInvariant();
     var detailId = (ViewData["OrdenesCompraDetailId"]?.ToString() ?? string.Empty).Trim();
+    var contextSucursal = (ViewData["OrdenesCompraContextSucursal"]?.ToString() ?? string.Empty).Trim();
+    var contextProducto = (ViewData["OrdenesCompraContextProducto"]?.ToString() ?? string.Empty).Trim();
+    var contextVariante = (ViewData["OrdenesCompraContextVariante"]?.ToString() ?? string.Empty).Trim();
 }
 
 <partial name="~/Views/Activos/_ActivosSessionContext.cshtml" />
 
-<div class="checkapp-scope checkapp-page oc-page" data-oc-page="editor" data-oc-mode="@pageMode" data-oc-id="@detailId">
+<div class="checkapp-scope checkapp-page oc-page" data-oc-page="editor" data-oc-mode="@pageMode" data-oc-id="@detailId" data-oc-context-sucursal="@contextSucursal" data-oc-context-producto="@contextProducto" data-oc-context-variante="@contextVariante">
     <div class="container-fluid checkapp-shell oc-shell">
         <section class="checkapp-hero oc-hero">
             <div class="oc-hero-copy">
@@ -56,6 +59,9 @@
         </section>
 
         <main class="oc-main oc-main--continuous">
+                <div id="panelOcContextoHueco" class="alert alert-info" role="status" hidden>
+                    Contexto recibido desde Huecos y Copetes. La sucursal y el producto se revalidan; no se ha creado ni guardado ninguna orden.
+                </div>
                 <section id="panelOcResultadoFinal" class="checkapp-panel oc-panel oc-final-result" hidden>
                     <div class="checkapp-panel-head">
                         <div><span class="checkapp-panel-eyebrow">Orden generada</span><h2>Resultado final</h2><p class="checkapp-panel-copy">La orden quedó registrada y está lista para consulta o exportación.</p></div>

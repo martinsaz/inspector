@@ -328,6 +328,10 @@
                             actions.push("<button type='button' class='checkapp-btn checkapp-btn-primary checkapp-btn-inline' data-cot-authorize='" + escapeHtml(row.id || "") + "' data-cot-folio='" + escapeHtml(row.folio || "") + "' title='Autorizar cotizacion " + escapeHtml(row.folio || "") + "' aria-label='Autorizar cotizacion " + escapeHtml(row.folio || "") + "'><i class='fa fa-check-circle'></i></button>");
                         }
 
+                        if (Number(row.estado) === 3) {
+                            actions.push("<a class='checkapp-btn checkapp-btn-primary checkapp-btn-inline' href='/Ventas/Pedidos?idCotizacion=" + encodeURIComponent(row.id || "") + "' title='Crear pedido desde la cotización " + escapeHtml(row.folio || "") + "' aria-label='Crear pedido desde la cotización " + escapeHtml(row.folio || "") + "'><i class='fa fa-cart-plus'></i></a>");
+                        }
+
                         if (row.puedeCancelar) {
                             actions.push("<button type='button' class='checkapp-btn checkapp-btn-ghost checkapp-btn-inline' data-cot-cancel='" + escapeHtml(row.id || "") + "' data-cot-folio='" + escapeHtml(row.folio || "") + "' title='Cancelar cotizacion " + escapeHtml(row.folio || "") + "' aria-label='Cancelar cotizacion " + escapeHtml(row.folio || "") + "'><i class='fa fa-ban'></i></button>");
                         }

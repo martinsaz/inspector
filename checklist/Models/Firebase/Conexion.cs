@@ -11,6 +11,9 @@
 		public bool? BootstrapCompleto { get; set; }
 		public string? BootstrapActualizado { get; set; }
 		public BootstrapEmpresaIds? BootstrapIds { get; set; }
+		public bool? ComercialSchemaCompleto { get; set; }
+		public string? ComercialSchemaCodigo { get; set; }
+		public string? ComercialSchemaActualizado { get; set; }
 	}
 
 	public class BootstrapEmpresaIds

@@ -22,6 +22,11 @@
         detailId: pageType === "editor"
             ? normalizeGuid(pageRoot.getAttribute("data-oc-id"))
             : "",
+        incomingContext: pageType === "editor" ? {
+            idSucursal: normalizeGuid(pageRoot.getAttribute("data-oc-context-sucursal")),
+            idProductoServicio: normalizeGuid(pageRoot.getAttribute("data-oc-context-producto")),
+            idVariante: normalizeGuid(pageRoot.getAttribute("data-oc-context-variante"))
+        } : { idSucursal: "", idProductoServicio: "", idVariante: "" },
         empresaId: resolveEmpresaId(),
         currentStep: 1,
         combos: {
@@ -118,6 +123,7 @@
                 }
 
                 applyDetailToEditor(null);
+                applyIncomingContext();
                 return resumePendingClosure();
             })
             .catch(function (error) {
@@ -211,10 +217,17 @@
             state.editor.selectedVariantId = null;
             state.editor.captureRows = [];
             state.editor.searchSelections = {};
+            if (state.incomingContext && state.incomingContext.idProductoServicio) {
+                state.editor.searchSelections[state.incomingContext.idProductoServicio] = {
+                    idVariante: state.incomingContext.idVariante || "",
+                    idPresentacionCompra: ""
+                };
+            }
             state.editor.lastSearchKey = "";
             renderCapture();
             refreshWizardState();
-            if (String($("#txOcBuscarProductoServicio").val() || "").trim()) {
+            if (String($("#txOcBuscarProductoServicio").val() || "").trim()
+                || (state.incomingContext && state.incomingContext.idProductoServicio)) {
                 runImmediateSearch();
             }
         });
@@ -240,7 +253,8 @@
                 return;
             }
 
-            addPartidaFromSearch(item, null);
+            const selection = resolveSearchSelection(item);
+            addPartidaFromSearch(item, selection.idVariante || null);
         }).on("keydown", "[data-oc-card-item]", function (event) {
             if (event.key !== "Enter" && event.key !== " ") return;
             event.preventDefault();
@@ -349,6 +363,25 @@
             emptyText: "Selecciona un proveedor"
         });
         renderSucursalSelector();
+    }
+
+    function applyIncomingContext() {
+        const context = state.incomingContext || {};
+        if (!context.idSucursal || !context.idProductoServicio) return;
+        const branch = getSucursalById(context.idSucursal);
+        if (!branch) {
+            setStatus("#txOcFormStatus", "warning", "El contexto de Huecos ya no corresponde a una sucursal disponible.");
+            return;
+        }
+        state.editor.selectedSucursalIds = [context.idSucursal];
+        state.editor.searchSelections[context.idProductoServicio] = { idVariante: context.idVariante || "", idPresentacionCompra: "" };
+        renderSucursalSelector();
+        syncRazonSocialFromSucursales();
+        renderCaptureDestinationOptions();
+        $("#panelOcContextoHueco").prop("hidden", false);
+        state.editor.lastSearchKey = "";
+        searchProductosServicios();
+        refreshWizardState();
     }
 
     function syncSucursalesByRazonSocial() {
@@ -495,6 +528,9 @@
     }
 
     function clearSearchProductosServicios() {
+        state.incomingContext.idProductoServicio = "";
+        state.incomingContext.idVariante = "";
+        $("#panelOcContextoHueco").prop("hidden", true);
         $("#txOcBuscarProductoServicio").val("");
         $("#cbOcBuscarTipo").val("");
         if (state.editor.searchAbortController) {
@@ -2211,7 +2247,7 @@
             updateReportFilterSummary();
         });
 
-        $("#cbOcFiltroEstado, #cbOcFiltroProveedor, #cbOcFiltroRazonSocial, #cbOcFiltroSucursal").on("change", function () {
+        $("#cbOcFiltroEstado, #cbOcFiltroProveedor, #cbOcFiltroRazonSocial, #cbOcFiltroSucursal, #cbOcFiltroTipoFecha").on("change", function () {
             if (this.id === "cbOcFiltroRazonSocial") {
                 syncReportSucursales();
             }
@@ -2308,7 +2344,8 @@
                     "<div class='oc-mobile-card-row'><span>Sucursal</span><strong>" + escapeHtml(row.sucursal || "—") + "</strong></div>",
                     "<div class='oc-mobile-card-row'><span>Ordenado</span><strong>" + escapeHtml(String(roundQuantity(row.cantidadOrdenada || 0))) + "</strong></div>",
                     "<div class='oc-mobile-card-row'><span>Recibido</span><strong>" + escapeHtml(String(roundQuantity(row.cantidadRecibida || 0))) + "</strong></div>",
-                    "<div class='oc-mobile-card-row'><span>Pendiente</span><strong>" + escapeHtml(String(roundQuantity(row.cantidadPendiente || 0))) + "</strong></div>",
+                    "<div class='oc-mobile-card-row'><span>Pendiente histórico</span><strong>" + escapeHtml(String(roundQuantity(row.cantidadPendienteHistorica || 0))) + "</strong></div>",
+                    "<div class='oc-mobile-card-row'><span>Pendiente operativo</span><strong>" + escapeHtml(String(roundQuantity(row.cantidadPendienteOperativa || 0))) + "</strong></div>",
                     "<div class='oc-mobile-card-row'><span>Fecha de orden</span><strong>" + escapeHtml(formatDateOnly(row.fechaOrden)) + "</strong></div>",
                     "<div class='oc-mobile-card-row'><span>Fecha de llegada</span><strong>" + escapeHtml(formatDateOnly(row.fechaLlegada)) + "</strong></div>",
                     "<div class='oc-mobile-card-row'><span>Total</span><strong>" + escapeHtml(formatCurrency(row.total)) + "</strong></div>",
@@ -2321,7 +2358,7 @@
             },
             pageLength: 25,
             lengthMenu: [[25, 50, 100], [25, 50, 100]],
-            order: [[9, "desc"], [12, "desc"]],
+            order: [[10, "desc"], [13, "desc"]],
             emptyText: "Usa los filtros para consultar órdenes de compra.",
             loadData: function () {
                 if (!state.report.hasSearched) {
@@ -2368,7 +2405,8 @@
                 },
                 { key: "cantidadOrdenada", title: "Ordenado", render: function (value) { return roundQuantity(value || 0); } },
                 { key: "cantidadRecibida", title: "Recibido", render: function (value) { return roundQuantity(value || 0); } },
-                { key: "cantidadPendiente", title: "Pendiente", render: function (value) { return roundQuantity(value || 0); } },
+                { key: "cantidadPendienteHistorica", title: "Pendiente histórico", render: function (value) { return roundQuantity(value || 0); } },
+                { key: "cantidadPendienteOperativa", title: "Pendiente operativo", render: function (value) { return roundQuantity(value || 0); } },
                 {
                     key: "fechaOrden",
                     title: "Fecha de orden",
@@ -2459,6 +2497,7 @@
         appendQuery(params, "idProveedor", $("#cbOcFiltroProveedor").val());
         appendQuery(params, "idRazonSocial", $("#cbOcFiltroRazonSocial").val());
         appendQuery(params, "idSucursal", $("#cbOcFiltroSucursal").val());
+        appendQuery(params, "tipoFecha", $("#cbOcFiltroTipoFecha").val() || "ALTA");
         appendQuery(params, "fechaDesde", $("#txOcFiltroFechaDesde").val());
         appendQuery(params, "fechaHasta", $("#txOcFiltroFechaHasta").val());
         return params;
@@ -2497,6 +2536,7 @@
         const sucursal = getSelectedText("#cbOcFiltroSucursal");
         const fechaDesde = String($("#txOcFiltroFechaDesde").val() || "").trim();
         const fechaHasta = String($("#txOcFiltroFechaHasta").val() || "").trim();
+        const tipoFecha = getSelectedText("#cbOcFiltroTipoFecha");
 
         if (busqueda) {
             summary.push("Búsqueda: " + busqueda);
@@ -2514,7 +2554,7 @@
             summary.push("Sucursal: " + sucursal);
         }
         if (fechaDesde || fechaHasta) {
-            summary.push("Fechas: " + formatDateOnly(fechaDesde) + " a " + formatDateOnly(fechaHasta));
+            summary.push(tipoFecha + ": " + formatDateOnly(fechaDesde) + " a " + formatDateOnly(fechaHasta));
         }
 
         state.report.accordion.setSummary(summary.length ? summary.join(" · ") : "Sin filtros activos");
@@ -2528,6 +2568,7 @@
         $("#cbOcFiltroRazonSocial").val("");
         syncReportSucursales();
         $("#cbOcFiltroSucursal").val("");
+        $("#cbOcFiltroTipoFecha").val("ALTA");
         $("#txOcFiltroFechaDesde").val(defaultRange.start);
         $("#txOcFiltroFechaHasta").val(defaultRange.end);
         $("#txOcBusquedaGrid").val("");
@@ -2666,6 +2707,8 @@
         $("#txOcDetalleTotal").text(formatCurrency(detail.total || 0));
         $("#txOcDetallePiezas").text(formatDetailQuantity(sumDetailPartidas(partidas).quantity));
         $("#txOcDetallePartidasResumen").text(partidas.length);
+        $("#txOcDetallePendienteHistorico").text(formatDetailQuantity(detail.cantidadPendienteHistorica || 0));
+        $("#txOcDetallePendienteOperativo").text(formatDetailQuantity(detail.cantidadPendienteOperativa || 0));
         $("#txOcDetallePartidasCount").text(partidas.length + " partida" + (partidas.length === 1 ? "" : "s"));
         const puedeEditar = Number(detail.estado || 0) === estadoBorrador;
         $("#btOcDetalleEditar")
@@ -3184,6 +3227,7 @@
 
     function buildSearchDescriptor() {
         const params = new URLSearchParams();
+        if (state.incomingContext && state.incomingContext.idProductoServicio) appendQuery(params, "idProductoServicio", state.incomingContext.idProductoServicio);
         appendQuery(params, "texto", $("#txOcBuscarProductoServicio").val());
         appendQuery(params, "tipo", $("#cbOcBuscarTipo").val());
         if ($("#ckOcSoloProveedor").prop("checked")) {

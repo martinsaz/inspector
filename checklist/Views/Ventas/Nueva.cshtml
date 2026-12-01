@@ -1,31 +1,67 @@
 @{
-    ViewBag.Title = "Nueva Venta";
+    ViewBag.Title = "Nueva venta";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    bool canWrite = ViewBag.CanWrite == true;
+    bool canConfigure = ViewBag.CanConfigure == true;
 }
-
 <link href="~/css/checkapp-theme.css" rel="stylesheet" asp-append-version="true" />
-
-<div class="checkapp-scope checkapp-page">
+<link href="~/css/Ventas/comercial.css" rel="stylesheet" asp-append-version="true" />
+<main class="checkapp-scope checkapp-page comercial-page" data-commercial-screen="sale" data-can-write="@canWrite.ToString().ToLowerInvariant()" data-can-configure="@canConfigure.ToString().ToLowerInvariant()">
     <div class="container-fluid checkapp-shell">
-        <section class="checkapp-hero">
-            <div>
-                <p class="checkapp-kicker">Ventas</p>
-                <h1>Nueva Venta</h1>
-                <p>Esta pantalla base quedo habilitada para la estructura controlada del menu.</p>
-            </div>
-        </section>
-
+        <section class="checkapp-hero"><div><p class="checkapp-kicker">Ventas</p><h1>Nueva venta</h1><p>Captura de cliente, vendedor, sucursal, productos, servicios, variantes y presentaciones de venta.</p></div></section>
+        <div class="comercial-runtime checkapp-status-inline d-none" role="status"></div>
         <section class="checkapp-panel">
-            <div class="checkapp-panel-head">
-                <div>
-                    <span class="checkapp-panel-eyebrow">Placeholder</span>
-                    <h2>Nueva Venta</h2>
-                    <p class="checkapp-panel-copy">La implementacion funcional completa de ventas no forma parte de esta iteracion.</p>
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="comercial-section-title"><h2>Partidas</h2></div>
+                    <label class="form-label" for="venta-origen">Origen de la venta</label>
+                    <select id="venta-origen" class="form-select mb-3"><option value="1">Venta libre</option><option value="2">Desde uno o más pedidos</option></select>
+                    <div id="venta-libre">
+                        <div class="row g-2 align-items-end mb-2"><div class="col-md-9"><label class="form-label" for="venta-identidad-busqueda">Buscar producto, servicio, variante o presentación</label><input id="venta-identidad-busqueda" class="form-control" type="search" placeholder="Código o nombre" /></div><div class="col-md-3 d-grid"><button id="venta-identidad-buscar" class="checkapp-btn checkapp-btn-ghost" type="button">Buscar</button></div></div>
+                        <div class="row g-2 align-items-end mb-2"><div class="col-md-7"><label class="form-label" for="venta-identidad">Resultado</label><select id="venta-identidad" class="form-select" disabled><option value="">Selecciona una identidad</option></select></div><div class="col-md-2"><label class="form-label" for="venta-cantidad">Cantidad</label><input id="venta-cantidad" class="form-control" type="number" min="0.0001" step="any" value="1" disabled /></div><div class="col-md-3"><button id="venta-agregar" class="checkapp-btn checkapp-btn-secondary w-100" type="button" disabled>Agregar partida</button></div></div>
+                        <div class="comercial-catalog-pager mb-3"><button id="venta-identidad-anterior" class="checkapp-btn checkapp-btn-ghost" type="button" disabled>Anterior</button><span id="venta-identidad-pagina" class="text-muted small">Página 1</span><button id="venta-identidad-siguiente" class="checkapp-btn checkapp-btn-ghost" type="button" disabled>Siguiente</button></div>
+                    </div>
+                    <div id="venta-pedidos" class="d-none mb-3">
+                        <div class="input-group"><input id="venta-pedido-busqueda" class="form-control" placeholder="Folio o cliente" /><button id="venta-pedido-buscar" class="btn btn-outline-primary" type="button">Buscar pedidos</button></div>
+                        <div id="venta-pedido-resultados" class="list-group mt-2"></div>
+                        <p class="text-muted small mt-2 mb-0">Puedes combinar partidas completas de varios pedidos del mismo cliente y sucursal.</p>
+                    </div>
+                    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Producto o servicio</th><th>Identidad</th><th class="text-end">Cantidad</th><th class="text-end">Precio</th><th class="text-end">Total</th><th><span class="visually-hidden">Acciones</span></th></tr></thead><tbody id="venta-partidas"><tr><td colspan="6" class="comercial-empty">Agrega una partida para comenzar.</td></tr></tbody></table></div>
                 </div>
-            </div>
-            <div class="checkapp-status-inline">
-                Consulta y registra nuevas operaciones de venta desde esta futura experiencia operativa.
+                <aside class="col-lg-4">
+                    <h2>Operación</h2>
+                    <label class="form-label" for="venta-cliente-busqueda">Buscar cliente</label><div class="input-group"><input id="venta-cliente-busqueda" class="form-control" type="search" placeholder="Nombre, teléfono, correo o empresa" /><button id="venta-cliente-buscar" class="checkapp-btn checkapp-btn-ghost" type="button">Buscar</button></div>
+                    <label class="form-label mt-2" for="venta-cliente">Cliente</label><select id="venta-cliente" class="form-select" disabled><option>Selecciona un cliente</option></select>
+                    <div class="comercial-catalog-pager"><button id="venta-cliente-anterior" class="checkapp-btn checkapp-btn-ghost" type="button" disabled>Anterior</button><span id="venta-cliente-pagina" class="text-muted small">Página 1</span><button id="venta-cliente-siguiente" class="checkapp-btn checkapp-btn-ghost" type="button" disabled>Siguiente</button></div>
+                    <label class="form-label mt-3" for="venta-sucursal">Sucursal</label><select id="venta-sucursal" class="form-select" disabled><option>Selecciona una sucursal</option></select>
+                    <label class="form-label mt-3" for="venta-vendedor">Vendedor</label><select id="venta-vendedor" class="form-select" disabled><option>Selecciona un vendedor</option></select>
+                    <p id="venta-vendedor-estado" class="text-muted small mt-1 mb-0">La elegibilidad exige asistencia operativa vigente.</p>
+                    <label class="form-label mt-3" for="venta-caja">Caja</label><select id="venta-caja" class="form-select" disabled><option value="">Selecciona una caja</option></select>
+                    <label class="form-label mt-3" for="venta-forma-pago">Forma de pago</label><select id="venta-forma-pago" class="form-select" disabled><option value="">Selecciona una forma de pago</option></select>
+                    <label class="form-label mt-3" for="venta-referencia-pago">Referencia de pago</label><input id="venta-referencia-pago" class="form-control" maxlength="120" disabled />
+                    <div class="comercial-total mt-4"><span>Total</span><strong id="venta-total">$0.00</strong></div>
+                    <button id="venta-cobrar" class="checkapp-btn checkapp-btn-primary w-100 mt-3" type="button" disabled>Revisar y cobrar</button>
+                    <div id="venta-estado" class="mt-3" role="status" aria-live="polite"></div>
+                    @if (!canWrite) { <p class="text-muted small mt-2">Tu rol tiene consulta, sin permiso de escritura.</p> }
+                </aside>
             </div>
         </section>
+        @if (canConfigure)
+        {
+            <section class="checkapp-panel mt-4" aria-labelledby="personal-comercial-titulo">
+                <div class="comercial-section-title">
+                    <div><span class="checkapp-panel-eyebrow">Configuración</span><h2 id="personal-comercial-titulo">Personal comercial</h2><p class="text-muted mb-0">Habilita vendedores y registra su entrada o salida en la sucursal seleccionada.</p></div>
+                </div>
+                <div id="personal-comercial-estado" class="mt-3" role="status" aria-live="polite"></div>
+                <div class="table-responsive mt-3"><table class="table align-middle"><thead><tr><th>Usuario</th><th>Estado</th><th>Capacidad</th><th>Asistencia de hoy</th><th>Acciones</th></tr></thead><tbody id="personal-comercial-lista"><tr><td colspan="5" class="comercial-empty">Selecciona una sucursal para administrar su personal.</td></tr></tbody></table></div>
+            </section>
+        }
     </div>
+</main>
+<div class="modal fade checkapp-modal" id="modalVentaResumen" tabindex="-1" aria-labelledby="venta-resumen-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><div><span class="checkapp-panel-eyebrow">Confirmación</span><h2 id="venta-resumen-titulo" class="modal-title h5">Resumen de venta</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+        <div class="modal-body"><dl class="comercial-summary"><div><dt>Cliente</dt><dd id="venta-resumen-cliente">—</dd></div><div><dt>Sucursal</dt><dd id="venta-resumen-sucursal">—</dd></div><div><dt>Caja</dt><dd id="venta-resumen-caja">—</dd></div><div><dt>Forma de pago</dt><dd id="venta-resumen-pago">—</dd></div><div><dt>Partidas</dt><dd id="venta-resumen-partidas">0</dd></div><div><dt>Total</dt><dd id="venta-resumen-total">$0.00</dd></div></dl><div id="venta-resumen-estado" role="status" aria-live="polite"></div></div>
+        <div class="modal-footer"><button type="button" class="checkapp-btn checkapp-btn-ghost" data-bs-dismiss="modal">Regresar</button><button id="venta-finalizar" type="button" class="checkapp-btn checkapp-btn-primary">Finalizar cobro</button></div>
+    </div></div>
 </div>
+<script src="~/js/Ventas/comercial.js" asp-append-version="true"></script>

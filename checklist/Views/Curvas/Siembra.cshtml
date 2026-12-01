@@ -11,7 +11,7 @@
             <div>
                 <p class="checkapp-kicker">Proveeduría · Curvas</p>
                 <h1>Siembra de Curvas</h1>
-                <p>Asigna los objetivos de una curva activa a una sucursal.</p>
+                <p>Asigna los objetivos de una curva activa a una o varias sucursales.</p>
             </div>
         </section>
 
@@ -19,15 +19,16 @@
             <div class="checkapp-panel-head">
                 <div>
                     <span class="checkapp-panel-eyebrow">Nueva siembra</span>
-                    <h2>Selecciona sucursal y curva</h2>
+                    <h2>1. Sucursales · 2. Alcance · 3. Curva · 4. Vista previa</h2>
                     <p class="checkapp-panel-copy">La nueva asignación reemplaza la siembra vigente de cada producto o variante incluido.</p>
                 </div>
             </div>
             <div class="row g-3 align-items-end">
                 <div class="col-12 col-lg-6">
                     <label class="checkapp-field">
-                        <span>Sucursal</span>
-                        <select id="cbSiembraSucursal" class="form-select"><option value="">Selecciona una sucursal</option></select>
+                        <span>Sucursales</span>
+                        <select id="cbSiembraSucursal" class="form-select" multiple size="6" aria-describedby="txSiembraSucursalesAyuda"></select>
+                        <small id="txSiembraSucursalesAyuda">Selecciona una o más sucursales. Usa Ctrl/Cmd para elegir varias.</small>
                     </label>
                 </div>
                 <div class="col-12 col-lg-6">
@@ -36,12 +37,28 @@
                         <select id="cbSiembraCurva" class="form-select"><option value="">Selecciona una curva</option></select>
                     </label>
                 </div>
+                <div class="col-12 col-lg-6">
+                    <fieldset class="checkapp-field">
+                        <span>Alcance</span>
+                        <div class="d-flex gap-4 pt-2">
+                            <label><input type="radio" name="siembraModo" value="GLOBAL" checked /> Global (todos los productos de la curva)</label>
+                            <label><input type="radio" name="siembraModo" value="INDIVIDUAL" /> Individual</label>
+                        </div>
+                    </fieldset>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <label class="checkapp-field">
+                        <span>Producto de la curva</span>
+                        <select id="cbSiembraProducto" class="form-select" disabled><option value="">Selecciona alcance Individual</option></select>
+                        <small>Incluye el producto base y sus variantes configuradas en la curva.</small>
+                    </label>
+                </div>
             </div>
 
-            <div class="checkapp-panel mt-4">
+            <div id="siembraObjetivosPanel" class="checkapp-panel mt-4" aria-busy="false">
                 <div class="checkapp-panel-head">
                     <div>
-                        <span class="checkapp-panel-eyebrow">Objetivos</span>
+                        <span class="checkapp-panel-eyebrow">Vista previa</span>
                         <h2 id="txSiembraCurvaNombre">Selecciona una curva</h2>
                     </div>
                     <span id="txSiembraResumen" class="ca-chip ca-chip--secondary">0 objetivos</span>
@@ -52,9 +69,10 @@
                         <tbody id="tbSiembraObjetivos"><tr><td colspan="4">Selecciona una curva para consultar sus objetivos.</td></tr></tbody>
                     </table>
                 </div>
+                <div id="txSiembraEstado" class="mt-3" role="status" aria-live="polite" aria-atomic="true"></div>
                 <div class="checkapp-filter-actions ps-catalog-filter-actions mt-3">
                     <button id="btSembrarCurva" type="button" class="checkapp-btn checkapp-btn-primary" disabled>
-                        <i class="fa fa-check-circle"></i><span>Sembrar curva</span>
+                        <i class="fa fa-check-circle"></i><span>Confirmar siembra</span>
                     </button>
                 </div>
                 <div id="txSiembraInfo" class="mt-3"></div>
@@ -72,10 +90,10 @@
                     <button id="btExportarSiembras" type="button" class="checkapp-btn checkapp-btn-excel"><i class="fa fa-file-excel-o"></i><span>Exportar Excel</span></button>
                 </div>
             </div>
-            <div id="gridSiembrasHost">
+            <div id="gridSiembrasHost" aria-busy="false">
                 <div class="checkapp-grid-toolbar">
                     <label class="checkapp-grid-search" for="txBusquedaSiembras"><i class="fa fa-search"></i><input id="txBusquedaSiembras" type="text" placeholder="Busca sucursal, curva o producto" /></label>
-                    <span id="txSiembrasCount" class="ca-grid-count">0 registros</span>
+                    <span id="txSiembrasCount" class="ca-grid-count" role="status" aria-live="polite" aria-atomic="true">0 registros</span>
                 </div>
                 <div class="checkapp-grid-scroll">
                     <table id="grSiembras" class="table table-row-bordered align-middle checkapp-grid-table">
@@ -84,8 +102,8 @@
                 </div>
                 <div class="checkapp-grid-footer">
                     <span id="txSiembrasRange" class="checkapp-grid-footer-range">Sin resultados</span>
-                    <div id="txSiembrasPageSize" class="checkapp-grid-page-size"><span class="checkapp-grid-page-size-label">Filas:</span><button type="button" class="checkapp-grid-page-chip is-active" data-page-size="25">25</button><button type="button" class="checkapp-grid-page-chip" data-page-size="50">50</button></div>
-                    <div class="checkapp-grid-page-nav"><span id="txSiembrasPage" class="checkapp-grid-footer-page">Página 1 de 1</span><button id="btSiembrasPrev" type="button" class="checkapp-grid-nav-btn">‹</button><button id="btSiembrasNext" type="button" class="checkapp-grid-nav-btn">›</button></div>
+                    <div id="txSiembrasPageSize" class="checkapp-grid-page-size"><span class="checkapp-grid-page-size-label">Filas:</span><button type="button" class="checkapp-grid-page-chip is-active" data-page-size="25" aria-pressed="true">25</button><button type="button" class="checkapp-grid-page-chip" data-page-size="50" aria-pressed="false">50</button></div>
+                    <div class="checkapp-grid-page-nav"><span id="txSiembrasPage" class="checkapp-grid-footer-page">Página 1 de 1</span><button id="btSiembrasPrev" type="button" class="checkapp-grid-nav-btn" aria-label="Página anterior">‹</button><button id="btSiembrasNext" type="button" class="checkapp-grid-nav-btn" aria-label="Página siguiente">›</button></div>
                 </div>
             </div>
         </section>

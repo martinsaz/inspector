@@ -111,7 +111,7 @@ namespace checklist.Controllers
         }
 
 
-        public async Task<IActionResult> BuildMenu(string idEmpresa, string cadena, string empresa, string correo)
+        public async Task<IActionResult> BuildMenu()
         {
             string result = string.Empty;
             string cookieValue = "";
@@ -119,6 +119,7 @@ namespace checklist.Controllers
             bool renderedRecolecciones = false;
             bool renderedBl26 = false;
             bool renderedProveeduria = false;
+            bool renderedVentas = false;
             Stopwatch stopwatch = new Stopwatch();
             stopwatch.Start();
             try
@@ -132,9 +133,11 @@ namespace checklist.Controllers
                 }
 
                 string idRol = "";
-                // Obtener valores de los Claims
-                string emailUsuario = correo;
-                string numeroEmpresa = empresa;
+                // El contexto de empresa es autoridad del servidor; nunca se acepta desde el navegador.
+                string idEmpresa = ResolveIdEmpresa();
+                string cadena = ResolveCadena();
+                string numeroEmpresa = ResolveEmpresa();
+                string emailUsuario = ResolveCorreo();
                 // Validar que los parámetros tengan datos
                 if (string.IsNullOrEmpty(idEmpresa))
                 {
@@ -168,7 +171,7 @@ namespace checklist.Controllers
                             resultado = item;
                         }
 
-                        string url = string.Format("{0}api/Usuario/ObtenerUsuario?idEmpresa={1}&id={2}&empresa={3}&cadena={4}", Utilerias.UrlBase, idEmpresa, resultado.Id, empresa, cadena);
+                        string url = string.Format("{0}api/Usuario/ObtenerUsuario?idEmpresa={1}&id={2}&empresa={3}&cadena={4}", Utilerias.UrlBase, idEmpresa, resultado.Id, numeroEmpresa, cadena);
                         client = new RestClient(url);
                         request = new RestRequest();
                         request.Method = Method.Get;
@@ -185,7 +188,7 @@ namespace checklist.Controllers
                         Utilerias.IdRol = idRol;
 
 
-                        url = string.Format("{0}GetRoles?idEmpresa={1}&empresa={3}&cadena={4}&id={2}", Utilerias.UrlBase, idEmpresa, idRol, empresa, cadena);
+                        url = string.Format("{0}GetRoles?idEmpresa={1}&empresa={3}&cadena={4}&id={2}", Utilerias.UrlBase, idEmpresa, idRol, numeroEmpresa, cadena);
                         client = new RestClient(url);
                         request = new RestRequest();
                         request.Method = Method.Get;
@@ -384,11 +387,9 @@ namespace checklist.Controllers
                                         sb.Append(@"</div>");
                                         sb.Append(@"</div>");
 
-                                        string currentMenuPath = ResolveCurrentMenuPath();
-
-                                        sb.Append(BuildVentasMenu());
+                                        string ventasMenu = BuildVentasMenu(opciones);
+                                        if (!string.IsNullOrEmpty(ventasMenu)) { sb.Append(ventasMenu); renderedVentas = true; }
                                         sb.Append(BuildFacturacionMenu());
-                                        sb.Append(BuildCotizacionesMenu(currentMenuPath));
                                         sb.Append(BuildClientesMenu());
                                         sb.Append(BuildActivosMenu());
                                         sb.Append(ProveeduriaMenuBuilder.Build(opciones));
@@ -538,8 +539,11 @@ namespace checklist.Controllers
                                         sb.Append(@"<div id=""04009001CORREOSALIENTE"" class=""menu-item""> <a class=""menu-link"" href=""/Configuracion/CorreoSaliente""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Correo saliente</span> </a> </div>");
                                         sb.Append(@"</div>");
                                         sb.Append(@"</div>");
-                                        sb.Append(@"<div id=""04010000AJUSTESPV"" class=""menu-item""> <a class=""menu-link"" href=""/Ajustes/AjustesPvPorTienda""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Ajustes PV por tienda</span> </a> </div>");
-                                        sb.Append(@"<div id=""04011000FORMASPAGO"" class=""menu-item""> <a class=""menu-link"" href=""/Ajustes/FormasPago""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Formas de pago</span> </a> </div>");
+                                        if (FindMenuOption(opciones, "06005000")?.Permisos.Acceso == 1)
+                                        {
+                                            sb.Append(@"<div id=""04010000AJUSTESPV"" class=""menu-item""> <a class=""menu-link"" href=""/Ajustes/AjustesPvPorTienda""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Ajustes PV por tienda</span> </a> </div>");
+                                            sb.Append(@"<div id=""04011000FORMASPAGO"" class=""menu-item""> <a class=""menu-link"" href=""/Ajustes/FormasPago""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Formas de pago</span> </a> </div>");
+                                        }
                                         // End hijos
                                         sb.Append(@"</div>");
                                         sb.Append(@"</div>");
@@ -568,6 +572,10 @@ namespace checklist.Controllers
                         if (proveeduriaAccess.ShowModule && !renderedProveeduria)
                         {
                             sb.Append(ProveeduriaMenuBuilder.Build(opciones));
+                        }
+                        if (!renderedVentas)
+                        {
+                            sb.Append(BuildVentasMenu(opciones));
                         }
                         result = sb.ToString();
                     }
@@ -849,17 +857,32 @@ namespace checklist.Controllers
             return sb.ToString();
         }
 
-        private static string BuildVentasMenu()
+        private static string BuildVentasMenu(IReadOnlyCollection<Opciones> opciones)
         {
+            Opciones? ventas = FindMenuOption(opciones, "06000000");
+            if (ventas?.Permisos.Acceso != 1) return string.Empty;
             StringBuilder sb = new StringBuilder();
             sb.Append(@"<div id=""menu-ventas"" data-kt-menu-trigger=""click"" class=""menu-item menu-accordion"">");
             sb.Append(@"<span class=""menu-link""> <span class=""menu-icon""> <i class=""ki-duotone ki-element-plus fs-2""> <span class=""path1""></span> <span class=""path2""></span> <span class=""path3""></span> <span class=""path4""></span> <span class=""path5""></span> </i> </span> <span class=""menu-title"">Ventas</span> <span class=""menu-arrow""></span> </span>");
             sb.Append(@"<div class=""menu-sub menu-sub-accordion"">");
-            sb.Append(@"<div id=""menu-ventas-nueva"" class=""menu-item""> <a class=""menu-link"" href=""/Ventas/Nueva""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Nueva Venta</span> </a> </div>");
-            sb.Append(@"<div id=""menu-ventas-devoluciones"" class=""menu-item""> <a class=""menu-link"" href=""/Ventas/Devoluciones""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Devoluciones</span> </a> </div>");
+            if (ventas.Hijos.Any(x => x.Opcion == "06001000" && x.Permisos.Acceso == 1)) sb.Append(@"<div id=""menu-ventas-nueva"" class=""menu-item""> <a class=""menu-link"" href=""/Ventas/Nueva""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Nueva Venta</span> </a> </div>");
+            if (ventas.Hijos.Any(x => x.Opcion == "06002000" && x.Permisos.Acceso == 1)) sb.Append(@"<div id=""menu-ventas-cotizaciones"" class=""menu-item""> <a class=""menu-link"" href=""/Cotizaciones/Reporte""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Cotizaciones</span> </a> </div>");
+            if (ventas.Hijos.Any(x => x.Opcion == "06003000" && x.Permisos.Acceso == 1)) sb.Append(@"<div id=""menu-ventas-devoluciones"" class=""menu-item""> <a class=""menu-link"" href=""/Ventas/Devoluciones""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Devoluciones</span> </a> </div>");
+            if (ventas.Hijos.Any(x => x.Opcion == "06004000" && x.Permisos.Acceso == 1)) sb.Append(@"<div id=""menu-ventas-pedidos"" class=""menu-item""> <a class=""menu-link"" href=""/Ventas/Pedidos""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">Pedidos</span> </a> </div>");
             sb.Append(@"</div>");
             sb.Append(@"</div>");
             return sb.ToString();
+        }
+
+        private static Opciones? FindMenuOption(IEnumerable<Opciones> options, string code)
+        {
+            foreach (Opciones option in options)
+            {
+                if (string.Equals(option.Opcion, code, StringComparison.OrdinalIgnoreCase)) return option;
+                Opciones? child = FindMenuOption(option.Hijos, code);
+                if (child != null) return child;
+            }
+            return null;
         }
 
         private static string BuildFacturacionMenu()
@@ -874,30 +897,5 @@ namespace checklist.Controllers
             return sb.ToString();
         }
 
-        private static string BuildCotizacionesMenu(string currentPath)
-        {
-            bool isCotizacionesRoute = string.Equals(currentPath, "/Cotizaciones/Index", StringComparison.OrdinalIgnoreCase);
-            string parentClasses = isCotizacionesRoute
-                ? @"menu-item menu-accordion show here"
-                : @"menu-item menu-accordion";
-            string submenuClasses = isCotizacionesRoute
-                ? @"menu-sub menu-sub-accordion show"
-                : @"menu-sub menu-sub-accordion";
-            string childClasses = isCotizacionesRoute
-                ? @"menu-item show here"
-                : @"menu-item";
-            string childLinkClasses = isCotizacionesRoute
-                ? @"menu-link active"
-                : @"menu-link";
-
-            StringBuilder sb = new StringBuilder();
-            sb.Append($@"<div id=""menu-cotizaciones"" data-kt-menu-trigger=""click"" class=""{parentClasses}"">");
-            sb.Append(@"<span class=""menu-link""> <span class=""menu-icon""> <i class=""ki-duotone ki-element-plus fs-2""> <span class=""path1""></span> <span class=""path2""></span> <span class=""path3""></span> <span class=""path4""></span> <span class=""path5""></span> </i> </span> <span class=""menu-title"">Cotizaciones</span> <span class=""menu-arrow""></span> </span>");
-            sb.Append($@"<div class=""{submenuClasses}"">");
-            sb.Append($@"<div id=""menu-cotizaciones-abc"" class=""{childClasses}""> <a class=""{childLinkClasses}"" href=""/Cotizaciones/Index""> <span class=""menu-bullet""> <span class=""bullet bullet-dot""></span> </span> <span class=""menu-title"">ABC Cotizaciones</span> </a> </div>");
-            sb.Append(@"</div>");
-            sb.Append(@"</div>");
-            return sb.ToString();
-        }
     }
 }

@@ -1,31 +1,26 @@
 @{
     ViewBag.Title = "Devoluciones";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    bool canWrite = ViewBag.CanWrite == true;
 }
-
 <link href="~/css/checkapp-theme.css" rel="stylesheet" asp-append-version="true" />
-
-<div class="checkapp-scope checkapp-page">
-    <div class="container-fluid checkapp-shell">
-        <section class="checkapp-hero">
-            <div>
-                <p class="checkapp-kicker">Ventas</p>
-                <h1>Devoluciones</h1>
-                <p>Esta pantalla base quedo habilitada para la estructura controlada del menu.</p>
-            </div>
-        </section>
-
-        <section class="checkapp-panel">
-            <div class="checkapp-panel-head">
-                <div>
-                    <span class="checkapp-panel-eyebrow">Placeholder</span>
-                    <h2>Devoluciones</h2>
-                    <p class="checkapp-panel-copy">La implementacion funcional completa de devoluciones no forma parte de esta iteracion.</p>
-                </div>
-            </div>
-            <div class="checkapp-status-inline">
-                Gestiona las devoluciones asociadas a las operaciones de venta.
-            </div>
-        </section>
-    </div>
-</div>
+<link href="~/css/Ventas/comercial.css" rel="stylesheet" asp-append-version="true" />
+<main class="checkapp-scope checkapp-page comercial-page" data-commercial-screen="return" data-can-write="@canWrite.ToString().ToLowerInvariant()"><div class="container-fluid checkapp-shell">
+    <section class="checkapp-hero"><div><p class="checkapp-kicker">Ventas</p><h1>Devoluciones</h1><p>Busca la venta, selecciona renglones completos y registra el motivo de devolución.</p></div></section>
+    <div class="comercial-runtime checkapp-status-inline d-none" role="status"></div>
+    <section class="checkapp-panel">
+        <div class="row g-3 align-items-end"><div class="col-md-8"><label class="form-label" for="devolucion-venta">Folio o cliente</label><input id="devolucion-venta" class="form-control" disabled /></div><div class="col-md-4"><button id="devolucion-buscar" class="btn btn-primary w-100" disabled>Buscar venta</button></div></div>
+        <div id="devolucion-resultados" class="list-group mt-3" aria-live="polite"></div>
+        <div class="row g-3 mt-1">
+            <div class="col-md-4"><label class="form-label" for="devolucion-sucursal">Sucursal operadora</label><select id="devolucion-sucursal" class="form-select" disabled><option value="">Selecciona una sucursal</option></select></div>
+            <div class="col-md-4"><label class="form-label" for="devolucion-vendedor">Vendedor</label><select id="devolucion-vendedor" class="form-select" disabled><option value="">Selecciona un vendedor</option></select></div>
+            <div class="col-md-4"><label class="form-label" for="devolucion-caja">Caja</label><select id="devolucion-caja" class="form-select" disabled><option value="">Selecciona una caja</option></select></div>
+        </div>
+        <div class="checkapp-status-inline mt-3">Política aplicable: <strong id="devolucion-politica">Selecciona una sucursal</strong></div>
+        <div class="table-responsive mt-4"><table class="table align-middle"><thead><tr><th>Devolver</th><th>Partida</th><th>Identidad</th><th>Cantidad disponible</th><th>Motivo</th><th>Observaciones</th><th class="text-end">Importe</th></tr></thead><tbody id="devolucion-partidas"><tr><td colspan="7" class="comercial-empty">Busca una venta para revisar sus partidas elegibles.</td></tr></tbody></table></div>
+        <p id="devolucion-estado" class="text-muted small" aria-live="polite">La devolución exige política por sucursal y vendedor con asistencia vigente.</p>
+        <div class="d-flex justify-content-end"><button id="devolucion-confirmar" class="btn btn-primary" disabled title="Requiere schema certificado, política configurada y vendedor elegible">Confirmar devolución y emitir nota de crédito</button></div>
+        @if (!canWrite) { <p class="text-muted small mt-2 text-end">Tu rol tiene consulta, sin permiso de escritura.</p> }
+    </section>
+</div></main>
+<script src="~/js/Ventas/comercial.js" asp-append-version="true"></script>

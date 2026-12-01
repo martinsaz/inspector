@@ -38,6 +38,12 @@ namespace checklist.Controllers.RolesPermisos
         private const string CurvasCatalogoPermissionCode = "05005001";
         private const string CurvasSiembraPermissionCode = "05005002";
         private const string CurvasHuecosCopetesPermissionCode = "05005003";
+        private const string VentasPermissionCode = "06000000";
+        private const string VentasNuevaPermissionCode = "06001000";
+        private const string VentasCotizacionesPermissionCode = "06002000";
+        private const string VentasDevolucionesPermissionCode = "06003000";
+        private const string VentasPedidosPermissionCode = "06004000";
+        private const string VentasConfiguracionPermissionCode = "06005000";
 
         private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _clientFactory;
@@ -469,7 +475,7 @@ namespace checklist.Controllers.RolesPermisos
              return Json(new { d = JsonConvert.DeserializeObject<string>(response.Content) });
          }*/
         //, string mnlistaa, string mnlistaw, string mnlistaabcw, string mncategorizacionw, string mnrecoleccionesa, string mnrecoleccionesw, string mnconlistasw, string mnconlistas, string mnajustesa, string mnajustesw, string mnusuariosw
-        public async Task<ActionResult> GuardaPerm(string llavero, string nombrer, string idEmpresa, string empresa, string correo, string cadena, string mnlista, string mnlistaabc, string mncrealistaa, string mncrealistaw, string mnprocesoa, string mnprocesow, string mnmislistasa, string mnmislistasw, string mncategorizacion, string mncategoria, string mncategoriaw, string mnsubcategoria, string mnsubcategoriaw, string mnrecolecciones, string mnnuevar, string mnnuevarw, string mninspeccioncampo, string mninspeccioncampow, string mnnuevaroff, string mnnuevaroffw, string mnresultados, string mnresultadosw, string mnrespuestas, string mnrespuestasw, string mnreportes, string mnestrella, string mnestrellaw, string mncontraido, string mncontraidow, string mnccat, string mnccatw, string mnlistado, string mnlistadow, string mnajustes, string mnusuarios, string mnabcus, string mnabcusw, string mndepto, string mndeptow, string mnpuesto, string mnpuestow, string mnroles, string mnrolesw, string mnsucursales, string mnabcsucursales, string mnabcsucursalesw, string mnrazones, string mnrazonesw, string mnregiones, string mnregionesw, string mnproveeduria, string mnproductosservicios, string mnproductosserviciosabc, string mnproductosserviciosabcw, string mnproductosservicioscatalogos, string mnproductosservicioscategorias, string mnproductosservicioscategoriasw, string mnproductosserviciosmarcas, string mnproductosserviciosmarcasw, string mnproductosserviciosunidades, string mnproductosserviciosunidadesw, string mnproductosservicioscolecciones, string mnproductosservicioscoleccionesw, string mnproductosserviciosetiquetas, string mnproductosserviciosetiquetasw, string mnlistaprecios, string mnlistapreciosadmin, string mnlistapreciosadminw, string mnkits, string mnkitsadmin, string mnkitsadminw, string mnordenescompra, string mnordenescompranueva, string mnordenescompranuevaw, string mnordenescomprareporte, string mnordenescomprareportew, string mnrecepcion, string mnrecepcionnueva, string mnrecepcionnuevaw, string mnrecepcionreporte, string mnrecepcionreportew, string mncurvas, string mncurvascatalogo, string mncurvascatalogow, string mncurvassiembra, string mncurvassiembraw, string mncurvashuecoscopetes)
+        public async Task<ActionResult> GuardaPerm(string llavero, string nombrer, string idEmpresa, string empresa, string correo, string cadena, string mnlista, string mnlistaabc, string mncrealistaa, string mncrealistaw, string mnprocesoa, string mnprocesow, string mnmislistasa, string mnmislistasw, string mncategorizacion, string mncategoria, string mncategoriaw, string mnsubcategoria, string mnsubcategoriaw, string mnrecolecciones, string mnnuevar, string mnnuevarw, string mninspeccioncampo, string mninspeccioncampow, string mnnuevaroff, string mnnuevaroffw, string mnresultados, string mnresultadosw, string mnrespuestas, string mnrespuestasw, string mnreportes, string mnestrella, string mnestrellaw, string mncontraido, string mncontraidow, string mnccat, string mnccatw, string mnlistado, string mnlistadow, string mnajustes, string mnusuarios, string mnabcus, string mnabcusw, string mndepto, string mndeptow, string mnpuesto, string mnpuestow, string mnroles, string mnrolesw, string mnsucursales, string mnabcsucursales, string mnabcsucursalesw, string mnrazones, string mnrazonesw, string mnregiones, string mnregionesw, string mnproveeduria, string mnproductosservicios, string mnproductosserviciosabc, string mnproductosserviciosabcw, string mnproductosservicioscatalogos, string mnproductosservicioscategorias, string mnproductosservicioscategoriasw, string mnproductosserviciosmarcas, string mnproductosserviciosmarcasw, string mnproductosserviciosunidades, string mnproductosserviciosunidadesw, string mnproductosservicioscolecciones, string mnproductosservicioscoleccionesw, string mnproductosserviciosetiquetas, string mnproductosserviciosetiquetasw, string mnlistaprecios, string mnlistapreciosadmin, string mnlistapreciosadminw, string mnkits, string mnkitsadmin, string mnkitsadminw, string mnordenescompra, string mnordenescompranueva, string mnordenescompranuevaw, string mnordenescomprareporte, string mnordenescomprareportew, string mnrecepcion, string mnrecepcionnueva, string mnrecepcionnuevaw, string mnrecepcionreporte, string mnrecepcionreportew, string mncurvas, string mncurvascatalogo, string mncurvascatalogow, string mncurvassiembra, string mncurvassiembraw, string mncurvashuecoscopetes, string mnventas, string mnventasnueva, string mnventasnuevaw, string mnventascotizaciones, string mnventascotizacionesw, string mnventasdevoluciones, string mnventasdevolucionesw, string mnventaspedidos, string mnventaspedidosw, string mnventasconfiguracion, string mnventasconfiguracionw)
         {
 
             respRoles item = new respRoles();
@@ -1135,6 +1141,64 @@ namespace checklist.Controllers.RolesPermisos
             proveeduria.Hijos.Add(curvas);
             opciones.Add(proveeduria);
 
+            bool ventasNuevaAcceso = IsChecked(mnventasnueva);
+            bool ventasCotizacionesAcceso = IsChecked(mnventascotizaciones);
+            bool ventasDevolucionesAcceso = IsChecked(mnventasdevoluciones);
+            bool ventasPedidosAcceso = IsChecked(mnventaspedidos);
+            bool ventasConfiguracionAcceso = IsChecked(mnventasconfiguracion);
+            bool ventasAcceso = IsChecked(mnventas) || ventasNuevaAcceso || ventasCotizacionesAcceso || ventasDevolucionesAcceso || ventasPedidosAcceso || ventasConfiguracionAcceso;
+            Opciones ventas = new Opciones
+            {
+                Opcion = VentasPermissionCode,
+                Permisos = new Permisos { Acceso = ventasAcceso ? 1 : 0, Escritura = 0 }
+            };
+            ventas.Hijos.Add(new Opciones
+            {
+                Opcion = VentasNuevaPermissionCode,
+                Permisos = new Permisos
+                {
+                    Acceso = ventasNuevaAcceso ? 1 : 0,
+                    Escritura = ventasNuevaAcceso && IsChecked(mnventasnuevaw) ? 1 : 0
+                }
+            });
+            ventas.Hijos.Add(new Opciones
+            {
+                Opcion = VentasCotizacionesPermissionCode,
+                Permisos = new Permisos
+                {
+                    Acceso = ventasCotizacionesAcceso ? 1 : 0,
+                    Escritura = ventasCotizacionesAcceso && IsChecked(mnventascotizacionesw) ? 1 : 0
+                }
+            });
+            ventas.Hijos.Add(new Opciones
+            {
+                Opcion = VentasDevolucionesPermissionCode,
+                Permisos = new Permisos
+                {
+                    Acceso = ventasDevolucionesAcceso ? 1 : 0,
+                    Escritura = ventasDevolucionesAcceso && IsChecked(mnventasdevolucionesw) ? 1 : 0
+                }
+            });
+            ventas.Hijos.Add(new Opciones
+            {
+                Opcion = VentasPedidosPermissionCode,
+                Permisos = new Permisos
+                {
+                    Acceso = ventasPedidosAcceso ? 1 : 0,
+                    Escritura = ventasPedidosAcceso && IsChecked(mnventaspedidosw) ? 1 : 0
+                }
+            });
+            ventas.Hijos.Add(new Opciones
+            {
+                Opcion = VentasConfiguracionPermissionCode,
+                Permisos = new Permisos
+                {
+                    Acceso = ventasConfiguracionAcceso ? 1 : 0,
+                    Escritura = ventasConfiguracionAcceso && IsChecked(mnventasconfiguracionw) ? 1 : 0
+                }
+            });
+            opciones.Add(ventas);
+
             item.Permisos = JsonConvert.SerializeObject(opciones);
             //
             var json = JsonConvert.SerializeObject(item, Formatting.None, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
@@ -1672,6 +1736,30 @@ namespace checklist.Controllers.RolesPermisos
                                 AddPermissionSwitch(result, "#sw05005002A", "#sw05005002W", curvasSiembra);
                                 AddPermissionSwitch(result, "#sw05005003A", null, curvasHuecosCopetes);
                                 break;
+                            case VentasPermissionCode:
+                                Opciones? ventaNueva = permiso.Hijos.FirstOrDefault(hijo => hijo.Opcion == VentasNuevaPermissionCode);
+                                Opciones? ventaCotizaciones = permiso.Hijos.FirstOrDefault(hijo => hijo.Opcion == VentasCotizacionesPermissionCode);
+                                Opciones? ventaDevoluciones = permiso.Hijos.FirstOrDefault(hijo => hijo.Opcion == VentasDevolucionesPermissionCode);
+                                Opciones? ventaPedidos = permiso.Hijos.FirstOrDefault(hijo => hijo.Opcion == VentasPedidosPermissionCode);
+                                Opciones? ventaConfiguracion = permiso.Hijos.FirstOrDefault(hijo => hijo.Opcion == VentasConfiguracionPermissionCode);
+                                result.Add(new DataPair2
+                                {
+                                    Nombre = "#swMenuVentas",
+                                    Valor = permiso.Permisos.Acceso == 1 ||
+                                            ventaNueva?.Permisos.Acceso == 1 ||
+                                            ventaCotizaciones?.Permisos.Acceso == 1 ||
+                                            ventaDevoluciones?.Permisos.Acceso == 1 ||
+                                            ventaPedidos?.Permisos.Acceso == 1 ||
+                                            ventaConfiguracion?.Permisos.Acceso == 1
+                                        ? "true"
+                                        : "false"
+                                });
+                                AddPermissionSwitch(result, "#sw06001000A", "#sw06001000W", ventaNueva);
+                                AddPermissionSwitch(result, "#sw06002000A", "#sw06002000W", ventaCotizaciones);
+                                AddPermissionSwitch(result, "#sw06003000A", "#sw06003000W", ventaDevoluciones);
+                                AddPermissionSwitch(result, "#sw06004000A", "#sw06004000W", ventaPedidos);
+                                AddPermissionSwitch(result, "#sw06005000A", "#sw06005000W", ventaConfiguracion);
+                                break;
                         }
 
                     }
@@ -1820,6 +1908,19 @@ namespace checklist.Controllers.RolesPermisos
                             }
                         }
                     }
+                }
+            });
+            opciones.Add(new Opciones
+            {
+                Opcion = VentasPermissionCode,
+                Permisos = new Permisos { Acceso = 0, Escritura = 0 },
+                Hijos =
+                {
+                    new Opciones { Opcion = VentasNuevaPermissionCode, Permisos = new Permisos { Acceso = 0, Escritura = 0 } },
+                    new Opciones { Opcion = VentasCotizacionesPermissionCode, Permisos = new Permisos { Acceso = 0, Escritura = 0 } },
+                    new Opciones { Opcion = VentasDevolucionesPermissionCode, Permisos = new Permisos { Acceso = 0, Escritura = 0 } },
+                    new Opciones { Opcion = VentasPedidosPermissionCode, Permisos = new Permisos { Acceso = 0, Escritura = 0 } },
+                    new Opciones { Opcion = VentasConfiguracionPermissionCode, Permisos = new Permisos { Acceso = 0, Escritura = 0 } }
                 }
             });
 

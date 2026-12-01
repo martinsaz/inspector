@@ -2,6 +2,8 @@
 
 Fecha: 2026-08-17
 
+> Documento histórico. La investigación directa y el diseño CheckApp vigente están en `COM_VTA_07_DISENO_ASISTENCIA_VENDEDORES_20261018.md`. En particular, la evidencia robusta confirma elegibilidad por sucursal, no por caja, y prohíbe interpretar cualquier usuario como vendedor.
+
 ## Proceso trazado
 
 `Entrada`

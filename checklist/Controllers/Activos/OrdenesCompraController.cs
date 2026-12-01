@@ -41,7 +41,7 @@ namespace checklist.Controllers.Activos
         }
 
         [HttpGet("Nueva")]
-        public IActionResult Nueva()
+        public IActionResult Nueva(Guid? idSucursal = null, Guid? idProductoServicio = null, Guid? idVariante = null)
         {
             IActionResult? auth = AuthorizeOrdenCompraMvc(OrdenesCompraNuevaPermissionCode, requireWrite: false);
             if (auth != null)
@@ -51,6 +51,9 @@ namespace checklist.Controllers.Activos
 
             ViewData["OrdenesCompraPageMode"] = "new";
             ViewData["OrdenesCompraDetailId"] = string.Empty;
+            ViewData["OrdenesCompraContextSucursal"] = idSucursal is Guid sucursal && sucursal != Guid.Empty ? sucursal.ToString() : string.Empty;
+            ViewData["OrdenesCompraContextProducto"] = idProductoServicio is Guid producto && producto != Guid.Empty ? producto.ToString() : string.Empty;
+            ViewData["OrdenesCompraContextVariante"] = idVariante is Guid variante && variante != Guid.Empty ? variante.ToString() : string.Empty;
             return View("~/Views/Activos/OrdenesCompra/Nueva.cshtml");
         }
 
